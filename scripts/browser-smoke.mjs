@@ -13,6 +13,7 @@ await mkdir('output/playwright', { recursive: true });
 const context = await chromium.launchPersistentContext('', {
   channel: 'chromium',
   headless: true,
+  ignoreDefaultArgs: ['--disable-popup-blocking'],
   args: [
     `--disable-extensions-except=${extensionPath}`,
     `--load-extension=${extensionPath}`,

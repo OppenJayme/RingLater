@@ -35,6 +35,10 @@ Version 0.1.1 accepts Facebook `/messages/e2ee/t/ID` and `/messages/t/ID` links,
 
 ## Next validation gate
 
+### Brave report and popup-test correction
+
+User reports no call window in Brave after click-dispatched / activation-false results. Those entries do not contain a browser error or prove call startup. A test-harness gap was found: Playwright's default launch flags include `--disable-popup-blocking`. The fixture harness now removes that flag to restore normal popup protection. A separate synthetic test, with no Meta connection or real calls, confirms normal Chromium blocks `window.open` without transient activation but permits a direct user click. This is a plausible explanation for Brave's symptom, not a verified diagnosis of its settings. Previous automated successes must not be treated as Brave compatibility evidence. The connected live browser's command line could not be inspected through CDP, so its popup policy remains unknown. Require a normal site-specific popup permission and microphone setup before retesting; do not bypass browser protections.
+
 ### Facebook failure reproduction
 
 After the user reported that v0.1.1 logged a native click but did not call, a separately authorized Facebook test was performed against the previously approved recipient. The exact conversation and recipient were verified. Facebook microphone permission queried as `prompt`, while Messenger.com had previously been granted microphone access. A native click with transient activation false opened a Facebook call window that displayed **Please allow microphone access — Allow Facebook to use your microphone**. The window was closed without retry. This reproduces a concrete Facebook permission blocker in the connected browser; it does not prove the user's browser has the identical cause. Permissions are origin-specific. Grant microphone access on Facebook normally before another approved test. No recipient ringing was confirmed for this attempt.

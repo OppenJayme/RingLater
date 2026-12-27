@@ -43,6 +43,10 @@ The user subsequently confirmed **it rang but was not answered**. This confirms 
 
 ## Continue testing
 
+### Popup policy regression
+
+User-reported Brave attempts produced click-dispatched / activation-false evidence without a call window. The fixture browser had inherited Playwright's `--disable-popup-blocking` default. It now explicitly removes that argument. `node scripts/popup-check.mjs` uses a synthetic intercepted origin and normal popup protection: gesture-free `window.open` returns null, while a direct click opens a window. No real calls occur. Existing fixture calls only increment a counter and do not validate actual popup creation. Prior real-call tests used a separate connected browser whose command line was unavailable through CDP; do not assume its popup policy matched Brave. The specific Brave cause remains unverified without its site-permission evidence.
+
 ### Facebook microphone blocker reproduced
 
 The user reported click-dispatched / activation-false evidence without a call. A live Facebook test against the previously approved recipient queried microphone permission as `prompt`, verified the recipient, then dispatched one native click with activation false. A call window opened on Facebook and displayed **Please allow microphone access** and **Allow Facebook to use your microphone**. It was closed without retry. No ringing was confirmed. The previous Messenger.com permission grant does not apply to Facebook's separate origin. This is a verified blocker in the test browser, not a diagnosis of every user's unknown outcome.

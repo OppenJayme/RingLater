@@ -114,7 +114,7 @@ Version 0.1.1 adds Facebook conversation URLs. Reload the extension from `chrome
 ## Known limitations and troubleshooting
 
 - **Microphone prompt:** allow access through the browser and end the current test. Facebook and Messenger.com have separate site permissions. On Facebook, open the address-bar site controls → Site settings → Microphone → Allow, then reload Facebook. A live Facebook test reproduced a call window blocked at this permission prompt. Obtain approval before a new call attempt.
-- **Unknown after dispatch:** inspect Messenger. Popup restrictions or activation rules may block call creation. No retry is permitted from this evidence.
+- **Unknown after dispatch:** this is click evidence, not a captured browser error. If no call window opened, check the calling site's **Pop-ups and redirects** permission (in Brave: `brave://settings/content/popups`). Allow only the chosen Facebook/Messenger site through normal browser settings, then reload it. Normal Chromium popup protection blocked a gesture-free synthetic popup in our regression test. Brave compatibility remains unverified. No retry is permitted from unknown evidence.
 - **Recipient unverified:** check the exact heading, URL, English locale and loaded conversation. Changed DOM fails closed.
 - **Missed:** the device/browser was unavailable or the test was over 60 seconds late. No backlog is replayed.
 - **Cancelled:** create a fresh test with new consent. Already-started calls need manual hang-up.
