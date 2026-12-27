@@ -5,7 +5,13 @@ export interface Probe {
   consent: boolean;
   due: number;
   status:
-    'scheduled' | 'initiating' | 'unknown' | 'failed' | 'cancelled' | 'missed';
+    | 'scheduled'
+    | 'initiating'
+    | 'unknown'
+    | 'failed'
+    | 'cancelled'
+    | 'missed'
+    | 'answered';
 }
 
 export function conversation(value: string): { id: string; url: string } {

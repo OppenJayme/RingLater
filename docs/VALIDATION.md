@@ -43,6 +43,12 @@ The user subsequently confirmed **it rang but was not answered**. This confirms 
 
 ## Continue testing
 
+### v0.1.2 end-on-answer
+
+One additional approved Facebook call exposed an exact visible level-2 heading **In call with {recipient}** and an enabled **End call** button. The call ended before the assistant's guarded click could execute. The guard refused to click after the target state/control disappeared. This verifies the DOM signals, not successful live automatic termination. That one-call approval is consumed.
+
+The built extension now binds its observer to the correct browser opener, origin and one call tab, authorizes one end action after the exact answered heading, and records actual call-ended UI separately. Both origin fixtures pass answer/end/termination behavior and refusal for calling, another recipient, or an unrelated popup. Normal popup protection is enabled; the fixture opens its synthetic call window with a trusted test click after activating the conversation. This does not verify real inactive-tab binding or Brave's actual call popup. Live end-to-end automatic hang-up remains a required next test. No 20-second unanswered cutoff or retries are implemented.
+
 ### Popup policy regression
 
 User-reported Brave attempts produced click-dispatched / activation-false evidence without a call window. The fixture browser had inherited Playwright's `--disable-popup-blocking` default. It now explicitly removes that argument. `node scripts/popup-check.mjs` uses a synthetic intercepted origin and normal popup protection: gesture-free `window.open` returns null, while a direct click opens a window. No real calls occur. Existing fixture calls only increment a counter and do not validate actual popup creation. Prior real-call tests used a separate connected browser whose command line was unavailable through CDP; do not assume its popup policy matched Brave. The specific Brave cause remains unverified without its site-permission evidence.

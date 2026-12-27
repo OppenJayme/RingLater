@@ -5,10 +5,10 @@
 - Empty local workspace and empty public GitHub repository verified: OppenJayme/RingLater.
 - Existing Ponytail and TDD skills inspected; project-scoped skills installed selectively. See docs/SKILLS.md.
 - Built a WXT Manifest V3 feasibility extension with a consent-gated one-time alarm, exact recipient verification, persistent claims, local evidence, emergency stop and light/dark popup.
-- 31 unit tests pass. TypeScript, ESLint and production build pass.
+- 37 unit tests pass. TypeScript, ESLint and production build pass.
 - [GitHub Actions run 3 passed](https://github.com/OppenJayme/RingLater/actions/runs/52139984976) for source commit `6259d6a`: clean install, 23 unit tests, typecheck, lint, formatting, production build, Chromium fixture integration and ZIP upload. The downloadable `ringlater-feasibility-chrome-mv3` artifact was independently verified (artifact ID `17987982784`). The initial hidden-directory upload issue is fixed.
 - Production extension installed and launched in isolated Chromium. Browser integration passes against synthetic Messenger fixtures with a mocked tab-opening boundary and blocked Messenger DNS: actual alarm delivery, gesture-free fixture click, wrong-recipient refusal, no replay, stop and popup persistence.
-- Local installable archive: `.output/ringlater-0.1.1-chrome.zip`. This is a feasibility build, not a release or store publication.
+- Local installable archive: `.output/ringlater-0.1.2-chrome.zip`. This is a feasibility build, not a release or store publication.
 - README, actual popup screenshot, architectural decisions, validation matrix and case study added. GitHub Actions checks source and uploads a test archive; no store/release publishing is configured.
 - Four high-severity development dependency advisories remain through WXT's HTML parser dependency chain; npm reports no compatible automatic fix. Runtime bundles do not include those packages.
 - Full application development remains gated. The ~20-second ringing / bounded retry target is recorded and deferred until status/hang-up validation.
@@ -34,6 +34,12 @@ Version 0.1.1 accepts Facebook `/messages/e2ee/t/ID` and `/messages/t/ID` links,
 - User confirmed the recipient device **rang but was not answered**. This is user-reported evidence, not automatic status detection. The second single-call approval is consumed.
 
 ## Next validation gate
+
+### Answer detection and immediate hang-up — v0.1.2
+
+User confirmed a Brave call worked after allowing Facebook popups and that the recipient answered. They then explicitly requested immediate hang-up once answered. One further approved controlled Facebook call exposed **In call with {exact recipient}** and an enabled **End call** button. The call ended before the assistant's guarded end action could run; that action refused to click after the answer/control disappeared. No successful live automatic hang-up is claimed. This single-call approval is consumed.
+
+v0.1.2 implements an exact-heading answer detector and one-time End call dispatch, limited to a verified opener/origin/bound popup for RingLater's active probe. The observation expires after two minutes. Answered, end-button dispatch and observed call termination are recorded separately in local state/history. No repeated call attempts are introduced. English UI and browser popup/microphone permission remain required. Both Messenger and Facebook browser fixtures pass: correct answer triggers one hang-up and confirms termination; calling, wrong-recipient and unrelated windows stay untouched. The fixture conversation is activated before opening the simulated popup so Chromium assigns its opener correctly. Actual inactive-window binding and live automatic hang-up still need an approved test of the built extension.
 
 ### Brave report and popup-test correction
 

@@ -4,7 +4,7 @@
 
 A local-only Chrome / Edge extension exploring scheduled Messenger voice calls. The original problem is simple: wake someone with an agreed call while the caller sleeps.
 
-> **Phase 1 — feasibility laboratory. This is not a verified unattended calling product.** An approved script-triggered test with no transient user activation showed “Calling…”, then “Call ended”. The user confirmed the recipient device rang but was not answered. Automatic ringing/answer detection, timed hang-up and the real extension-alarm path remain unverified. See [current status](PROJECT_STATUS.md).
+> **Phase 1 — feasibility laboratory.** Live script-triggered calling and an exact answered-state heading have been observed. The user also confirmed a call rang and was answered in Brave after allowing Facebook popups. v0.1.2 adds automatic end-on-answer, verified in simulated call windows; live automatic hang-up and the complete real extension-alarm path still need validation. See [current status](PROJECT_STATUS.md).
 
 ## Implemented
 
@@ -14,13 +14,14 @@ A local-only Chrome / Edge extension exploring scheduled Messenger voice calls. 
 - Conversation ID and accessible recipient heading checks before dispatch.
 - At-most-once dispatch, no automatic retry, and an emergency stop for pending work.
 - Honest local evidence: verified recipient, DOM click dispatch, user-activation flag and unknown/failed outcomes.
+- Experimental v0.1.2 answer detection: recognize `In call with {exact recipient}` and click **End call** once in RingLater's bound call popup. Store the answer, hang-up dispatch and observed termination separately. Unrelated windows and wrong recipients stay untouched.
 - Light/dark popup, strict TypeScript, unit tests, and Chromium integration checks using synthetic Messenger fixtures.
 
 ![Implemented feasibility popup, empty state](docs/screenshots/feasibility-lab.png)
 
 ## Target behavior after validation
 
-User-selected recipients and schedules; ring for a configurable duration (for example **20 seconds**), end an unanswered attempt, and retry at the configured interval up to a bounded attempt count. Stop on answer, decline, cancellation or an ambiguous outcome. Reliable ringing, answer and hang-up signals must be proven before this loop is implemented.
+User-selected recipients and schedules; ring for a configurable duration (for example **20 seconds**), end an unanswered attempt, and retry at the configured interval up to a bounded attempt count. On a verified answer, **end the call immediately and stop retries**, as explicitly requested. Stop retries on decline, cancellation or an ambiguous outcome. Reliable ringing and hang-up signals must be proven before this retry loop is implemented.
 
 Recurrence, full dashboard, analytics, configurable retries, backup/restore, contact discovery and store publication are **not implemented**. There are no production statistics or simulated calling claims.
 
@@ -41,6 +42,8 @@ npm run build
 6. Keep the browser and computer awake. One inactive conversation tab opens when the alarm fires. Inspect Messenger directly for permission prompts and the actual call state.
 
 Do not schedule a test without approval from the recipient. End live calls in Messenger. **Emergency stop cannot hang up an existing call.**
+
+In v0.1.2, scheduling a test also authorizes RingLater to end its own call as soon as the exact answered state is detected. Observation is limited to two minutes after dispatch and requires the popup's opener to match RingLater's conversation tab. DOM events and a 500 ms fallback poll provide best-effort response; no exact reaction-time guarantee is made. Automatic live hang-up still requires validation. Emergency stop revokes further observation; end any live call manually.
 
 `npm run zip` produces a local testing archive in `.output/`. This archive is not a store-ready release and is not published automatically.
 
@@ -109,7 +112,7 @@ Unknown outcomes must never count as confirmed answers or inferred unanswered ca
 
 No backend, account service, external database, paid API, cloud dependency, telemetry, or external assets. `storage` retains local state and `alarms` schedules probes. Host permissions cover `https://www.messenger.com/*` and `https://www.facebook.com/*`; Chrome host permissions apply at the origin level. Content-script injection on Facebook is restricted to `/messages/*`. Creating tabs does not require the broad `tabs` permission; RingLater does not read unrelated tab URLs. The existing browser session handles authentication and networking.
 
-Version 0.1.1 adds Facebook conversation URLs. Reload the extension from `chrome://extensions` after replacing the unpacked files and accept the added Facebook site permission if prompted. Facebook live calling and its selectors remain unverified; a recipient/header mismatch fails without clicking.
+Version 0.1.1 added Facebook conversation URLs; v0.1.2 adds the call-window observer. Reload the extension from `chrome://extensions` or `brave://extensions` after replacing the unpacked files. Accept Facebook site access if prompted. Live calling and the exact in-call heading have been observed; the automatic hang-up integration still needs a live test. A recipient/header mismatch fails without clicking.
 
 ## Known limitations and troubleshooting
 

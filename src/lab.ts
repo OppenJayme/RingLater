@@ -1,4 +1,5 @@
 import { canExecute, validateProbe, type Probe } from './safety';
+import type { CallObservation } from './call-observation';
 
 export interface Attempt {
   probeId: string;
@@ -17,6 +18,7 @@ export interface State {
   tabId?: number;
   dispatched?: boolean;
   deadline?: number;
+  call?: CallObservation;
   history: Attempt[];
 }
 
@@ -42,6 +44,16 @@ export async function schedule(
   now: number,
 ): Promise<Probe> {
   const state = await io.read();
+  if (
+    state.call?.tabId !== undefined &&
+    !state.call.endedAt &&
+    state.call.expires > now &&
+    !state.stopped
+  ) {
+    throw new Error(
+      'A call is still being observed. End it and stop the test before scheduling another.',
+    );
+  }
   if (state.probe && ['scheduled', 'initiating'].includes(state.probe.status)) {
     throw new Error('Stop the pending test before creating another.');
   }
@@ -52,6 +64,7 @@ export async function schedule(
     tabId: undefined,
     dispatched: false,
     deadline: undefined,
+    call: undefined,
   });
   await io.alarm('probe', probe.due);
   return probe;
@@ -145,6 +158,15 @@ export async function ready(
     return;
   }
   await io.write({ dispatched: true });
+  await io.write({
+    call: {
+      probeId: probe.id,
+      recipient: probe.recipient,
+      origin: new URL(probe.url).origin,
+      openerTabId: tabId,
+      expires: now + 120_000,
+    },
+  });
   try {
     await finish(io, probe, await io.send(tabId, probe));
   } catch {

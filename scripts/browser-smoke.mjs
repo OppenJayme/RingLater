@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { chromium } from 'playwright';
+/* global document */
 
 // All Messenger traffic is intercepted. These tests never contact or call a real recipient.
 const extensionPath = path.resolve('.output/chrome-mv3');
@@ -25,11 +26,19 @@ try {
   await context.route(
     /^https:\/\/www\.(messenger|facebook)\.com\//,
     async (route) => {
+      if (new URL(route.request().url()).pathname.startsWith('/groupcall/')) {
+        await route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><html><body><h2 id="call-state" role="alert">Calling…</h2><button aria-label="End call" onclick="document.body.dataset.endClicks=String(Number(document.body.dataset.endClicks||0)+1);document.getElementById(\'call-state\').textContent=\'Call ended\'">End fixture call</button></body></html>',
+        });
+        return;
+      }
       await route.fulfill({
         contentType: 'text/html',
         body: `<!doctype html><html lang="en"><head><title>Messenger fixture — no real calls</title></head><body>
       <h1>Messenger fixture</h1><h2 id="conversation-name">Conversation with Test Person</h2><section role="region" aria-labelledby="conversation-name">
       <h3>Test Person</h3><button aria-label="Start a voice call" onclick="document.body.dataset.clicks = String(Number(document.body.dataset.clicks || 0) + 1)">Call fixture</button></section>
+      <button onclick="window.open('/groupcall/ROOM:123/','_blank')">Open fixture call</button>
       </body></html>`,
       });
     },
@@ -100,9 +109,83 @@ try {
     '1',
   );
 
+  // A matching answered heading in an unrelated window must remain untouched.
+  const unrelated = await context.newPage();
+  await unrelated.goto(new URL('/groupcall/ROOM:999/', fixtureUrl).href);
+  await unrelated.locator('#call-state').evaluate((node) => {
+    node.textContent = 'In call with Test Person';
+  });
+  await unrelated.waitForTimeout(700);
+  assert.equal(
+    await unrelated.locator('body').getAttribute('data-end-clicks'),
+    null,
+  );
+  await unrelated.close();
+
+  // The call fixture is opened by a trusted test click with normal popup protection.
+  // Production calls still depend on the user's normal site popup permission.
+  const callReady = messenger.waitForEvent('popup');
+  await messenger.bringToFront();
+  await messenger
+    .getByRole('button', { name: 'Open fixture call', exact: true })
+    .click();
+  const callPage = await callReady;
+  await callPage.waitForLoadState('domcontentloaded');
+  for (let i = 0; i < 30; i++) {
+    const bound = await worker.evaluate(
+      async () =>
+        (await chrome.storage.local.get('call')).call?.tabId !== undefined,
+    );
+    if (bound) break;
+    await callPage.waitForTimeout(100);
+  }
+  assert.ok(
+    (await worker.evaluate(() => chrome.storage.local.get('call'))).call?.tabId,
+    'Call popup must bind to the recorded conversation opener',
+  );
+  assert.equal(
+    await callPage.locator('body').getAttribute('data-end-clicks'),
+    null,
+  );
+  await callPage.locator('#call-state').evaluate((node) => {
+    node.textContent = 'In call with Other Person';
+  });
+  await callPage.waitForTimeout(700);
+  assert.equal(
+    await callPage.locator('body').getAttribute('data-end-clicks'),
+    null,
+  );
+  await callPage.locator('#call-state').evaluate((node) => {
+    node.textContent = 'In call with Test Person';
+  });
+  await callPage.waitForFunction(() => document.body.dataset.endClicks === '1');
+  await popup.getByRole('status').filter({ hasText: 'answered' }).waitFor();
+  for (let i = 0; i < 30; i++) {
+    const ended = await worker.evaluate(
+      async () => !!(await chrome.storage.local.get('call')).call?.endedAt,
+    );
+    if (ended) break;
+    await callPage.waitForTimeout(100);
+  }
+  const callEvidence = await worker.evaluate(() =>
+    chrome.storage.local.get('call'),
+  );
+  assert.ok(callEvidence.call.answeredAt);
+  assert.ok(callEvidence.call.endClickAt);
+  assert.ok(callEvidence.call.endedAt);
+  await callPage.locator('#call-state').evaluate((node) => {
+    node.textContent = 'In call with Test Person';
+  });
+  await callPage.waitForTimeout(700);
+  assert.equal(
+    await callPage.locator('body').getAttribute('data-end-clicks'),
+    '1',
+  );
+  await callPage.close();
+
   // Replay readiness and reload the popup: neither may dispatch a second call.
   await popup.reload();
-  await popup.getByRole('status').filter({ hasText: 'unknown' }).waitFor();
+  await popup.getByRole('status').filter({ hasText: 'answered' }).waitFor();
   await messenger.reload();
   assert.equal(
     (await worker.evaluate(() => chrome.storage.local.get('history'))).history
@@ -153,7 +236,7 @@ try {
   await popup.getByRole('status').filter({ hasText: 'cancelled' }).waitFor();
   assert.equal(errors.length, 0, errors.join('\n'));
   console.log(
-    'PASS: production extension loads; URL validation; real alarm with mocked tab provider; gesture-free fixture click; wrong-recipient refusal; no replay; emergency stop; popup persistence. No real calls made.',
+    'PASS: production extension; real fixture alarm; exact-recipient answer; one automatic hang-up; termination evidence; unrelated/wrong-recipient windows untouched; no replay; emergency stop; popup persistence. No real calls made.',
   );
 } catch (error) {
   console.error(error);
@@ -163,6 +246,16 @@ try {
       await worker
         .evaluate(() => chrome.storage.local.get(null))
         .catch(() => 'Worker unavailable'),
+    );
+    console.error(
+      'Fixture tabs:',
+      await worker.evaluate(async () =>
+        (await chrome.tabs.query({})).map((tab) => ({
+          id: tab.id,
+          openerTabId: tab.openerTabId,
+          url: tab.url,
+        })),
+      ),
     );
   }
   for (const page of context.pages()) {
