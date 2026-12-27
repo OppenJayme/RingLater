@@ -22,6 +22,8 @@ After the user enabled microphone permission, the browser permission query repor
 
 This establishes script-triggered startup without transient activation on this configuration. It does not establish recipient ringing, answer/decline detection, automatic 20-second hang-up or the extension-alarm path. No terminal reason was visible. Recipient-side confirmation was requested, and this test's single-call approval is consumed.
 
+The user subsequently confirmed **it rang but was not answered**. This confirms recipient ringing for this attempt through user feedback. The extension did not automatically observe ringing or an unanswered outcome; those remain unverified capabilities. No ringing duration was measured.
+
 ## Required environment matrix
 
 | Condition                                                              | Result                                                                                |

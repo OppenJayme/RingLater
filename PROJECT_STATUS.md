@@ -29,7 +29,7 @@
 - Reverified the approved conversation and exact recipient heading. Dispatched one native click after a seven-second delay; `navigator.userActivation.isActive` was **false** at dispatch.
 - Messenger opened a call window and displayed **Calling…**, then **Call ended**. The ended window was closed. No redial or retry was performed.
 - This verifies script-triggered call startup without transient activation in this configuration. Recipient ringing, answer/decline classification, timed hang-up, inactive/minimized operation and the extension-alarm path remain unverified. The call ended without an observed reason; do not classify it as unanswered.
-- Recipient-side confirmation was requested. The second single-call approval is consumed.
+- User confirmed the recipient device **rang but was not answered**. This is user-reported evidence, not automatic status detection. The second single-call approval is consumed.
 
 ## Next validation gate
 

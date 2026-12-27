@@ -4,7 +4,7 @@
 
 A local-only Chrome / Edge extension exploring scheduled Messenger voice calls. The original problem is simple: wake someone with an agreed call while the caller sleeps.
 
-> **Phase 1 — feasibility laboratory. This is not a verified unattended calling product.** After microphone permission was granted, an approved script-triggered test with no transient user activation opened Messenger's call window and showed “Calling…”, then “Call ended”. Recipient ringing, answer detection, timed hang-up and the real extension-alarm path remain unverified. See [current status](PROJECT_STATUS.md).
+> **Phase 1 — feasibility laboratory. This is not a verified unattended calling product.** An approved script-triggered test with no transient user activation showed “Calling…”, then “Call ended”. The user confirmed the recipient device rang but was not answered. Automatic ringing/answer detection, timed hang-up and the real extension-alarm path remain unverified. See [current status](PROJECT_STATUS.md).
 
 ## Implemented
 
