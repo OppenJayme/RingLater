@@ -4,6 +4,8 @@
 
 Unit tests and the Chromium fixture integration script are reproducible with README commands. Synthetic fixtures are deliberately isolated from real Messenger. The browser script substitutes a preloaded fixture at the tab-opening boundary because extension-created tabs can navigate before Playwright interception. Messenger DNS is blocked. Passing proves extension wiring and safety behavior, not real navigation or call delivery.
 
+[GitHub Actions run 1](https://github.com/OppenJayme/RingLater/actions/runs/52139639602) completed successfully for implementation commit `a019369`. It verified a clean Linux install, 23 unit tests, typecheck, lint, formatting, production build, Chromium fixture integration and ZIP packaging. The test archive was uploaded as a workflow artifact. Local Windows checks also passed; actual Windows sleep/lock and live call behavior remain separate validation items.
+
 ## Live Messenger
 
 One approved recipient and one approved voice attempt were used on 2026-12-28 Asia/Singapore. Conversation ID and exact header matched. Messenger exposed a `Start a voice call` role button. Its conversation region was named through `aria-labelledby`, not a literal `aria-label`.

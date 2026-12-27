@@ -6,6 +6,7 @@
 - Existing Ponytail and TDD skills inspected; project-scoped skills installed selectively. See docs/SKILLS.md.
 - Built a WXT Manifest V3 feasibility extension with a consent-gated one-time alarm, exact recipient verification, persistent claims, local evidence, emergency stop and light/dark popup.
 - 23 unit tests pass. TypeScript, ESLint and production build pass.
+- [GitHub Actions run 1 passed](https://github.com/OppenJayme/RingLater/actions/runs/52139639602) for implementation commit `a019369`: clean install, unit tests, typecheck, lint, formatting, production build, Chromium fixture integration and ZIP artifact upload.
 - Production extension installed and launched in isolated Chromium. Browser integration passes against synthetic Messenger fixtures with a mocked tab-opening boundary and blocked Messenger DNS: actual alarm delivery, gesture-free fixture click, wrong-recipient refusal, no replay, stop and popup persistence.
 - Local installable archive: `.output/ringlater-0.1.0-chrome.zip`. This is a feasibility build, not a release or store publication.
 - README, actual popup screenshot, architectural decisions, validation matrix and case study added. GitHub Actions checks source and uploads a test archive; no store/release publishing is configured.
