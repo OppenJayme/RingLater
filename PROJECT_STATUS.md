@@ -23,11 +23,19 @@
 - Ringing, delivery, answer, decline, automatic hang-up, minimized/inactive operation and extension-alarm call initiation remain **unverified**.
 - Recipient identifiers, call URLs, nonces and raw traces are intentionally excluded from public source.
 
+### Follow-up after microphone permission
+
+- User confirmed microphone permission and renewed approval for one test. Browser permission query confirmed `granted`.
+- Reverified the approved conversation and exact recipient heading. Dispatched one native click after a seven-second delay; `navigator.userActivation.isActive` was **false** at dispatch.
+- Messenger opened a call window and displayed **Calling…**, then **Call ended**. The ended window was closed. No redial or retry was performed.
+- This verifies script-triggered call startup without transient activation in this configuration. Recipient ringing, answer/decline classification, timed hang-up, inactive/minimized operation and the extension-alarm path remain unverified. The call ended without an observed reason; do not classify it as unanswered.
+- Recipient-side confirmation was requested. The second single-call approval is consumed.
+
 ## Next validation gate
 
 1. Install the built unpacked extension in a controlled browser profile signed into Messenger.
-2. User grants Messenger microphone permission through the browser's normal permission UI.
-3. Obtain approval for another limited test; the previous single-call approval was consumed.
+2. Microphone permission is granted in the connected test browser; confirm separately in any other profile.
+3. Obtain approval before further real calls; both limited-test approvals were consumed.
 4. Run an inactive-tab alarm probe and inspect the recorded user-activation flags and actual call UI.
 5. Validate ringing, answer, decline and end-call controls before implementing a configurable ~20-second ring / bounded retry loop.
 6. Test minimized, locked, sleeping, restarted and offline environments. Record each result independently.

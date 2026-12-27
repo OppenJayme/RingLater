@@ -16,13 +16,19 @@ A native `.click()` opened a separate call window. That window displayed **Pleas
 
 Raw browser artifacts include private identifiers and are excluded from Git. Public documentation intentionally contains no recipient names, conversation identifiers, call nonces or session details.
 
+### Second approved test
+
+After the user enabled microphone permission, the browser permission query reported `granted`. The same approved recipient and conversation were reverified. One native click was dispatched after seven seconds with `navigator.userActivation.isActive === false`. A call window opened and displayed **Calling…**, followed by **Call ended**. No redial was performed; the ended window was closed.
+
+This establishes script-triggered startup without transient activation on this configuration. It does not establish recipient ringing, answer/decline detection, automatic 20-second hang-up or the extension-alarm path. No terminal reason was visible. Recipient-side confirmation was requested, and this test's single-call approval is consumed.
+
 ## Required environment matrix
 
 | Condition                                                              | Result                                                                                |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Authenticated live conversation, native click, active gesture reported | Call window opened; microphone prompt blocked further observation                     |
 | Inactive tab + Chrome alarm + synthetic Messenger fixture              | Automated integration test; see latest command result                                 |
-| Live Messenger, no transient user activation                           | Unverified                                                                            |
+| Live Messenger, no transient user activation                           | Second approved test showed Calling…, then Call ended; recipient ringing unverified   |
 | Live Messenger tab inactive / browser minimized                        | Unverified                                                                            |
 | Messenger initially closed                                             | Extension opens tab in fixtures; live call unverified                                 |
 | Windows locked                                                         | Unverified                                                                            |
