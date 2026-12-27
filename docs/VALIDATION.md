@@ -43,6 +43,10 @@ The user subsequently confirmed **it rang but was not answered**. This confirms 
 
 ## Continue testing
 
+### Facebook microphone blocker reproduced
+
+The user reported click-dispatched / activation-false evidence without a call. A live Facebook test against the previously approved recipient queried microphone permission as `prompt`, verified the recipient, then dispatched one native click with activation false. A call window opened on Facebook and displayed **Please allow microphone access** and **Allow Facebook to use your microphone**. It was closed without retry. No ringing was confirmed. The previous Messenger.com permission grant does not apply to Facebook's separate origin. This is a verified blocker in the test browser, not a diagnosis of every user's unknown outcome.
+
 Use a signed-in controlled browser profile, grant microphone permission normally, and obtain renewed approval for a limited call. Run an alarm test with no browser interaction before the alarm. Inspect user activation and call-window status. Do not treat click dispatch as successful delivery. Validate hang-up and answer signals before scheduling repeat calls.
 
 If user activation or Messenger restrictions block unattended execution, document the exact observed result. Offer a reminder that opens the verified conversation for a manual call, or an agreed recipient-side alarm.

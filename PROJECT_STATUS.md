@@ -35,6 +35,10 @@ Version 0.1.1 accepts Facebook `/messages/e2ee/t/ID` and `/messages/t/ID` links,
 
 ## Next validation gate
 
+### Facebook failure reproduction
+
+After the user reported that v0.1.1 logged a native click but did not call, a separately authorized Facebook test was performed against the previously approved recipient. The exact conversation and recipient were verified. Facebook microphone permission queried as `prompt`, while Messenger.com had previously been granted microphone access. A native click with transient activation false opened a Facebook call window that displayed **Please allow microphone access — Allow Facebook to use your microphone**. The window was closed without retry. This reproduces a concrete Facebook permission blocker in the connected browser; it does not prove the user's browser has the identical cause. Permissions are origin-specific. Grant microphone access on Facebook normally before another approved test. No recipient ringing was confirmed for this attempt.
+
 1. Install the built unpacked extension in a controlled browser profile signed into Messenger.
 2. Microphone permission is granted in the connected test browser; confirm separately in any other profile.
 3. Obtain approval before further real calls; both limited-test approvals were consumed.
