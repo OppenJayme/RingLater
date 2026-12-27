@@ -1,0 +1,36 @@
+# Validation record
+
+## Automated
+
+Unit tests and the Chromium fixture integration script are reproducible with README commands. Synthetic fixtures are deliberately isolated from real Messenger. The browser script substitutes a preloaded fixture at the tab-opening boundary because extension-created tabs can navigate before Playwright interception. Messenger DNS is blocked. Passing proves extension wiring and safety behavior, not real navigation or call delivery.
+
+## Live Messenger
+
+One approved recipient and one approved voice attempt were used on 2026-12-28 Asia/Singapore. Conversation ID and exact header matched. Messenger exposed a `Start a voice call` role button. Its conversation region was named through `aria-labelledby`, not a literal `aria-label`.
+
+A native `.click()` opened a separate call window. That window displayed **Please allow microphone access**. It was closed. Browser instrumentation reported active user activation at the time of dispatch, so this was not a clean unattended test. No ringing, delivery, answer or duration was confirmed. No further call was authorized by that single-test approval.
+
+Raw browser artifacts include private identifiers and are excluded from Git. Public documentation intentionally contains no recipient names, conversation identifiers, call nonces or session details.
+
+## Required environment matrix
+
+| Condition                                                              | Result                                                                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Authenticated live conversation, native click, active gesture reported | Call window opened; microphone prompt blocked further observation                     |
+| Inactive tab + Chrome alarm + synthetic Messenger fixture              | Automated integration test; see latest command result                                 |
+| Live Messenger, no transient user activation                           | Unverified                                                                            |
+| Live Messenger tab inactive / browser minimized                        | Unverified                                                                            |
+| Messenger initially closed                                             | Extension opens tab in fixtures; live call unverified                                 |
+| Windows locked                                                         | Unverified                                                                            |
+| Device asleep                                                          | Chrome alarms cannot wake the device; stale occurrences skipped by unit-tested policy |
+| MV3 worker termination / browser restart                               | Persistent recovery unit-tested; actual lifecycle recovery still unverified           |
+| Network offline / authentication expires                               | Fail-closed design; live behavior unverified                                          |
+| Ringing / answered / declined / unanswered signals                     | Unverified                                                                            |
+| End unanswered call after 20 seconds of observed ringing               | Unverified; not implemented                                                           |
+| Stop retries on answer                                                 | Requires reliable answer signal; not implemented                                      |
+
+## Continue testing
+
+Use a signed-in controlled browser profile, grant microphone permission normally, and obtain renewed approval for a limited call. Run an alarm test with no browser interaction before the alarm. Inspect user activation and call-window status. Do not treat click dispatch as successful delivery. Validate hang-up and answer signals before scheduling repeat calls.
+
+If user activation or Messenger restrictions block unattended execution, document the exact observed result. Offer a reminder that opens the verified conversation for a manual call, or an agreed recipient-side alarm.

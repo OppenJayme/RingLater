@@ -1,0 +1,10 @@
+# Decisions and constraints
+
+1. **Feasibility before product UI.** Start with WXT and strict TypeScript. React, Tailwind, charts, recurrence, and analytics are deferred until real unattended calling is verified.
+2. **One-shot laboratory.** Only one pending probe exists. It requires exact recipient name, supported Messenger URL, consent and a future time within 24 hours. A native DOM click is an attempt, never evidence of ringing or answering.
+3. **Fail closed.** Use English accessible voice-button labels and exact conversation heading; unsupported locales or changed DOM fail verification. No message text, private endpoints, credential access, or authentication workarounds.
+4. **At most once.** Persist a claim before opening a tab, and a dispatch marker before messaging it. Serialize with Web Locks. Interrupted claims become unknown after their deadline; no replay or automatic retry. This favors missed attempts over duplicate calls.
+5. **Timing.** Chrome alarms are approximate. Skip attempts over 60 seconds late; the browser and computer must remain operational. A 30-second watchdog bounds pending initialization. It cannot end a live call.
+6. **Outcome limits.** The content script records recipient verification, transient user activation, and click dispatch only. Authentication is reported as required only when a login control is detected; otherwise missing evidence remains unverified. Call-window status is not inferred from a tab title or URL.
+7. **Emergency stop.** Cancels pending work and suppresses future dispatch. A call already started must be ended in Messenger. The UI states this limit.
+8. **Wake-up loop requirement.** User clarified the target: ring for a configurable duration (example 20 seconds), hang up, and repeat at configured intervals/count until picked up. Ring timer starts on observed ringing, not click dispatch. No retries on unknown, declined, or answered. This is blocked until ringing/answer/hang-up signals are validated. Never hang up an answered call based on a blind timer.

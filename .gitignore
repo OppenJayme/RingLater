@@ -1,0 +1,9 @@
+node_modules/
+.wxt/
+.output/
+.agents/skills/
+.playwright-mcp/
+output/
+*.local.*
+.env*
+!.env.example

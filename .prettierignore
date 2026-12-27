@@ -1,0 +1,7 @@
+node_modules
+.wxt
+.output
+.agents
+.playwright-mcp
+output
+package-lock.json
