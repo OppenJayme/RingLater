@@ -1,5 +1,14 @@
 # Project status
 
+## Paused at user request — resume next session
+
+- v0.1.2 source is pushed at `29f873b`. [GitHub Actions run 6 passed](https://github.com/OppenJayme/RingLater/actions/runs/52150863007); downloadable artifact ID `17992755888` is verified. Local package: `.output/ringlater-0.1.2-chrome.zip`.
+- 37 unit tests, typecheck, lint, formatting, production build, normal-popup protection regression and both origin browser fixtures pass. End-on-answer and termination recording pass in simulated windows.
+- Two controlled calls in this implementation session were separately approved. First exposed the answered heading and End call control but ended before guarded hang-up. The additional call showed Calling…, then Call ended with no observer events; no answer or automatic hang-up was confirmed. Both approvals are consumed. No retries occurred.
+- The signed-in browser's native Load unpacked folder picker could not be controlled with available tools. The additional call used the exact extracted production observer body with a test-only authorization callback in its verified call window; this did not exercise the packaged background/window binding. Ignored `output/` holds the temporary probe builder and generated source, with no committed recipient identifiers.
+- On pause, the call had already ended and its window was closed. No active call or scheduled task was left by these manual probes.
+- Next: install/reload v0.1.2 in the user's Brave profile, keep Facebook microphone and popup permissions allowed, then obtain renewed approval for one controlled answered call. Verify history transitions to answered and confirms the automatic End call action. Real inactive-tab popup binding and live immediate hang-up remain unverified. Do not start another call automatically on resume.
+
 ## Phase 0 complete / Phase 1 blocked on live validation
 
 - Empty local workspace and empty public GitHub repository verified: OppenJayme/RingLater.
