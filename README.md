@@ -35,7 +35,7 @@ npm run build
 
 1. Open `chrome://extensions` or `edge://extensions` and enable Developer mode.
 2. Choose **Load unpacked** and select `.output/chrome-mv3`.
-3. Sign into `https://www.messenger.com` normally. Use the English interface for this experimental selector set.
+3. Sign into Messenger or Facebook normally. Use the English interface for this experimental selector set. Supported links include `https://www.facebook.com/messages/e2ee/t/NUMERIC_ID`, `/messages/t/NUMERIC_ID`, and Messenger `/e2ee/t/NUMERIC_ID` or `/t/NUMERIC_ID`. Facebook links stay on Facebook; bare `facebook.com` is normalized to `www.facebook.com`.
 4. Grant microphone access through Messenger's normal browser permission prompt. RingLater does not request or bypass microphone permissions.
 5. Open RingLater. Enter a supported conversation URL, exact visible recipient name, future time, and explicit consent.
 6. Keep the browser and computer awake. One inactive conversation tab opens when the alarm fires. Inspect Messenger directly for permission prompts and the actual call state.
@@ -85,6 +85,7 @@ npm run format:check
 npm run build
 npx playwright install chromium
 npm run test:browser
+node scripts/browser-smoke.mjs --facebook
 ```
 
 Unit tests exercise URL validation, recipient mismatch, consent, execution timing, duplicate prevention, cancellation, recovery and ambiguous outcomes. The browser script loads the **production extension** in isolated Chromium with local Messenger fixtures and a mocked tab-opening boundary. Messenger DNS is blocked. It tests real extension alarms, messaging, recipient refusal, popup persistence and emergency stop. It never calls a real recipient and cannot establish real tab navigation or Messenger platform compatibility.
@@ -106,7 +107,9 @@ Unknown outcomes must never count as confirmed answers or inferred unanswered ca
 
 ## Privacy and permissions
 
-No backend, account service, external database, paid API, cloud dependency, telemetry, or external assets. `storage` retains local state, `alarms` schedules probes, and the `https://www.messenger.com/*` host permission enables the content script. Creating tabs does not require the broad `tabs` permission; RingLater does not read unrelated tab URLs. The normal Messenger session handles authentication and networking.
+No backend, account service, external database, paid API, cloud dependency, telemetry, or external assets. `storage` retains local state and `alarms` schedules probes. Host permissions cover `https://www.messenger.com/*` and `https://www.facebook.com/*`; Chrome host permissions apply at the origin level. Content-script injection on Facebook is restricted to `/messages/*`. Creating tabs does not require the broad `tabs` permission; RingLater does not read unrelated tab URLs. The existing browser session handles authentication and networking.
+
+Version 0.1.1 adds Facebook conversation URLs. Reload the extension from `chrome://extensions` after replacing the unpacked files and accept the added Facebook site permission if prompted. Facebook live calling and its selectors remain unverified; a recipient/header mismatch fails without clicking.
 
 ## Known limitations and troubleshooting
 

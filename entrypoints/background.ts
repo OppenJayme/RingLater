@@ -1,4 +1,5 @@
 import { defineBackground } from 'wxt/utils/define-background';
+import { conversation } from '../src/safety';
 import {
   due,
   emptyState,
@@ -75,11 +76,17 @@ export default defineBackground(() => {
     const popup =
       sender.id === chrome.runtime.id &&
       sender.url === chrome.runtime.getURL('/popup.html');
-    const content =
+    let content =
       sender.id === chrome.runtime.id &&
       sender.tab?.id !== undefined &&
-      sender.frameId === 0 &&
-      sender.url?.startsWith('https://www.messenger.com/');
+      sender.frameId === 0;
+    if (content) {
+      try {
+        conversation(sender.url ?? '');
+      } catch {
+        content = false;
+      }
+    }
     if (!popup && !content) return;
     const handle = async () => {
       if (content) {

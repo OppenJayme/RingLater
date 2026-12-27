@@ -6,6 +6,9 @@ import { chromium } from 'playwright';
 
 // All Messenger traffic is intercepted. These tests never contact or call a real recipient.
 const extensionPath = path.resolve('.output/chrome-mv3');
+const fixtureUrl = process.argv.includes('--facebook')
+  ? 'https://www.facebook.com/messages/e2ee/t/123'
+  : 'https://www.messenger.com/t/123';
 await mkdir('output/playwright', { recursive: true });
 const context = await chromium.launchPersistentContext('', {
   channel: 'chromium',
@@ -13,35 +16,38 @@ const context = await chromium.launchPersistentContext('', {
   args: [
     `--disable-extensions-except=${extensionPath}`,
     `--load-extension=${extensionPath}`,
-    '--host-resolver-rules=MAP www.messenger.com 127.0.0.1',
+    '--host-resolver-rules=MAP www.messenger.com 127.0.0.1, MAP www.facebook.com 127.0.0.1',
   ],
 });
 
 try {
-  await context.route('https://www.messenger.com/**', async (route) => {
-    await route.fulfill({
-      contentType: 'text/html',
-      body: `<!doctype html><html lang="en"><head><title>Messenger fixture — no real calls</title></head><body>
+  await context.route(
+    /^https:\/\/www\.(messenger|facebook)\.com\//,
+    async (route) => {
+      await route.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><html lang="en"><head><title>Messenger fixture — no real calls</title></head><body>
       <h1>Messenger fixture</h1><h2 id="conversation-name">Conversation with Test Person</h2><section role="region" aria-labelledby="conversation-name">
       <h3>Test Person</h3><button aria-label="Start a voice call" onclick="document.body.dataset.clicks = String(Number(document.body.dataset.clicks || 0) + 1)">Call fixture</button></section>
       </body></html>`,
-    });
-  });
+      });
+    },
+  );
   const worker =
     context.serviceWorkers()[0] ??
     (await context.waitForEvent('serviceworker'));
   const id = new URL(worker.url()).host;
   const messenger = await context.newPage();
-  await messenger.goto('https://www.messenger.com/t/123');
+  await messenger.goto(fixtureUrl);
   // Extension-created tab navigation can precede Playwright's request interception.
   // Substitute only the external tab-opening boundary with an already-routed fixture.
-  await worker.evaluate(async () => {
+  await worker.evaluate(async (url) => {
     const [tab] = await chrome.tabs.query({
-      url: 'https://www.messenger.com/t/123',
+      url,
     });
     if (!tab) throw new Error('Fixture tab missing');
     chrome.tabs.create = async () => tab;
-  });
+  }, fixtureUrl);
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 390, height: 850 });
   const errors = [];
@@ -63,7 +69,7 @@ try {
   await popup.locator('#consent').check();
   await popup.getByRole('button', { name: 'Schedule one test' }).click();
   await popup.getByRole('alert').filter({ hasText: 'Use an HTTPS' }).waitFor();
-  await popup.locator('#url').fill('https://www.messenger.com/t/123');
+  await popup.locator('#url').fill(fixtureUrl);
   await popup.getByRole('button', { name: 'Schedule one test' }).click();
   await popup.getByRole('status').filter({ hasText: 'scheduled' }).waitFor();
 
@@ -104,7 +110,7 @@ try {
   );
 
   // A mismatched recipient must fail closed even though a voice button exists.
-  await popup.locator('#url').fill('https://www.messenger.com/t/123');
+  await popup.locator('#url').fill(fixtureUrl);
   await popup.locator('#recipient').fill('Wrong Person');
   await popup.locator('#consent').check();
   await popup.getByRole('button', { name: 'Schedule one test' }).click();

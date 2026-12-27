@@ -10,15 +10,21 @@ export interface Probe {
 
 export function conversation(value: string): { id: string; url: string } {
   const url = new URL(value);
-  const match = /^\/(?:e2ee\/)?t\/(\d+)\/?$/.exec(url.pathname);
+  if (url.hostname === 'facebook.com') url.hostname = 'www.facebook.com';
+  const facebook = url.origin === 'https://www.facebook.com';
+  const match = (
+    facebook
+      ? /^\/messages\/(?:e2ee\/)?t\/(\d+)\/?$/
+      : /^\/(?:e2ee\/)?t\/(\d+)\/?$/
+  ).exec(url.pathname);
   if (
-    url.origin !== 'https://www.messenger.com' ||
+    (!facebook && url.origin !== 'https://www.messenger.com') ||
     url.username ||
     url.password ||
     !match?.[1]
   ) {
     throw new Error(
-      'Use an HTTPS www.messenger.com conversation URL ending in /t/numeric-id.',
+      'Use an HTTPS Messenger /t/numeric-id or Facebook /messages/t/numeric-id conversation URL (e2ee supported).',
     );
   }
   return {

@@ -5,15 +5,17 @@
 - Empty local workspace and empty public GitHub repository verified: OppenJayme/RingLater.
 - Existing Ponytail and TDD skills inspected; project-scoped skills installed selectively. See docs/SKILLS.md.
 - Built a WXT Manifest V3 feasibility extension with a consent-gated one-time alarm, exact recipient verification, persistent claims, local evidence, emergency stop and light/dark popup.
-- 23 unit tests pass. TypeScript, ESLint and production build pass.
+- 31 unit tests pass. TypeScript, ESLint and production build pass.
 - [GitHub Actions run 3 passed](https://github.com/OppenJayme/RingLater/actions/runs/52139984976) for source commit `6259d6a`: clean install, 23 unit tests, typecheck, lint, formatting, production build, Chromium fixture integration and ZIP upload. The downloadable `ringlater-feasibility-chrome-mv3` artifact was independently verified (artifact ID `17987982784`). The initial hidden-directory upload issue is fixed.
 - Production extension installed and launched in isolated Chromium. Browser integration passes against synthetic Messenger fixtures with a mocked tab-opening boundary and blocked Messenger DNS: actual alarm delivery, gesture-free fixture click, wrong-recipient refusal, no replay, stop and popup persistence.
-- Local installable archive: `.output/ringlater-0.1.0-chrome.zip`. This is a feasibility build, not a release or store publication.
+- Local installable archive: `.output/ringlater-0.1.1-chrome.zip`. This is a feasibility build, not a release or store publication.
 - README, actual popup screenshot, architectural decisions, validation matrix and case study added. GitHub Actions checks source and uploads a test archive; no store/release publishing is configured.
 - Four high-severity development dependency advisories remain through WXT's HTML parser dependency chain; npm reports no compatible automatic fix. Runtime bundles do not include those packages.
 - Full application development remains gated. The ~20-second ringing / bounded retry target is recorded and deferred until status/hang-up validation.
 
 ## Real browser evidence — 2026-12-28 Asia/Singapore
+
+Version 0.1.1 accepts Facebook `/messages/e2ee/t/ID` and `/messages/t/ID` links, preserving the Facebook destination. URL validation, narrowly matched content-script injection and message sender validation cover both providers' origins. No Facebook live test call was performed; real Facebook selectors and calling remain unverified. Both origins are DNS-blocked in fixture tests. Reinstall/reload the unpacked extension and approve the added Facebook host permission to test this build.
 
 - Authenticated Messenger conversation loaded after initial loading state.
 - Approved recipient verified against conversation URL and exact visible heading.

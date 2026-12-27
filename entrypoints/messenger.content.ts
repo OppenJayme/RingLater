@@ -60,7 +60,10 @@ function waitForButton(probe: Probe): Promise<HTMLElement | undefined> {
 }
 
 export default defineContentScript({
-  matches: ['https://www.messenger.com/*'],
+  matches: [
+    'https://www.messenger.com/*',
+    'https://www.facebook.com/messages/*',
+  ],
   runAt: 'document_idle',
   main() {
     chrome.runtime.onMessage.addListener((message, sender, respond) => {
