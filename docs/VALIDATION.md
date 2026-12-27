@@ -6,6 +6,8 @@ Unit tests and the Chromium fixture integration script are reproducible with REA
 
 [GitHub Actions run 1](https://github.com/OppenJayme/RingLater/actions/runs/52139639602) completed successfully for implementation commit `a019369`. It verified a clean Linux install, 23 unit tests, typecheck, lint, formatting, production build, Chromium fixture integration and ZIP packaging. The upload step succeeded with a warning but uploaded no files because `.output` is hidden. The workflow was corrected to include hidden files and fail if the ZIP is missing. Local Windows checks also passed; actual Windows sleep/lock and live call behavior remain separate validation items.
 
+[Run 3](https://github.com/OppenJayme/RingLater/actions/runs/52139984976) passed with the corrected workflow and pinned Node 24 actions at source commit `6259d6a`. Artifact listing independently confirmed `ringlater-feasibility-chrome-mv3`, ID `17987982784`, available and not expired. No GitHub Release or store publication was performed.
+
 ## Live Messenger
 
 One approved recipient and one approved voice attempt were used on 2026-12-28 Asia/Singapore. Conversation ID and exact header matched. Messenger exposed a `Start a voice call` role button. Its conversation region was named through `aria-labelledby`, not a literal `aria-label`.
